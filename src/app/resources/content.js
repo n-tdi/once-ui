@@ -90,6 +90,47 @@ const about = {
     title: "Work Experience",
     experiences: [
       {
+        company: "SouzaLabz",
+        timeframe: "December 2025 – Present",
+        role: "Founder & Product Designer",
+        achievements: [
+          <>
+            Founded and developed{" "}
+            <a
+              href="https://souzalabz.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              SouzaLabz
+            </a>
+            , an open-source business specializing in custom protective
+            accessories and components for electric unicycles (EUCs).
+          </>,
+          <>
+            Fulfilled over 400 orders, managing made-to-order manufacturing,
+            quality control, customer relations, and international shipping
+            across the United States, Canada, Spain, and India.
+          </>,
+          <>
+            Designed an average of four custom parts per month using Onshape,
+            iterating on complex geometries, mechanical fit, material
+            selection, and flexible-filament printing parameters.
+          </>,
+          <>
+            Independently operated an e-commerce storefront through Shopify,
+            overseeing the entire product lifecycle from initial concept
+            and prototyping to manufacturing and customer fulfillment.
+          </>,
+          <>
+            Transitioned away from commercial printing operations in
+            August 2026 to focus on open-source development, publishing
+            freely accessible 3D-printable models and editable CAD files
+            for the electric unicycle community.
+          </>,
+        ],
+        images: [],
+      },
+      {
         company: "P/E Investments",
         timeframe: "Summer of 2023",
         role: "Software Engineer Intern",
@@ -165,7 +206,7 @@ const about = {
         title: "ENES100 Best Construction Award Nomination",
         description: (
           <>
-            <SmartLink href="/work/id8">Team ID8</SmartLink> · University of Maryland · Fall 2026
+            Awarded @ University of Maryland Fall 2026
           </>
         ),
       },
