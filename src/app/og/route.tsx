@@ -1,16 +1,17 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  let url = new URL(request.url);
-  let title = url.searchParams.get("title") || "Portfolio";
-  const font = fetch(new URL("../../../public/fonts/Inter.ttf", import.meta.url)).then((res) =>
-    res.arrayBuffer(),
-  );
-  const fontData = await font;
+  const url = new URL(request.url);
+  const title = url.searchParams.get("title") || "Portfolio";
+  const [fontData, avatar] = await Promise.all([
+    readFile(join(process.cwd(), "public/fonts/Inter.ttf")),
+    readFile(join(process.cwd(), "public/images/avatar.jpg")),
+  ]);
 
   return new ImageResponse(
     <div
@@ -52,7 +53,7 @@ export async function GET(request: Request) {
           }}
         >
           <img
-            src={"https://" + baseURL + person.avatar}
+            src={`data:image/jpeg;base64,${avatar.toString("base64")}`}
             style={{
               width: "12rem",
               height: "12rem",
