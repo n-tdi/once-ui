@@ -91,7 +91,7 @@ const about = {
     experiences: [
       {
         company: "P/E Investments",
-        timeframe: "Summer of 2021",
+        timeframe: "Summer of 2023",
         role: "Software Engineer Intern",
         achievements: [ 
           <>
