@@ -1,0 +1,37 @@
+---
+title: "ID8 • Materials Identification OTV"
+publishedAt: "2026-12-29"
+summary: "I led an eight-person team building an autonomous vehicle for ENES100 at the University of Maryland. Our design earned a Best Construction Award nomination."
+image: "/images/projects/id8/team.webp"
+images:
+  - "/images/projects/id8/team.webp"
+imageAlt: "Three members of Team ID8 holding the OTV and their Best Construction Award nomination at the Clark School of Engineering"
+aspectRatio: "3 / 2"
+team:
+  - name: "Nikolai Souza"
+    role: "Team Lead, CAD and Systems Integration"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://www.linkedin.com/in/nikolai-souza/"
+---
+
+In ENES100 at the University of Maryland, we had six minutes to identify three materials, pick up and transport a sample, and navigate an obstacle course. Once the clock started, our over-terrain vehicle (OTV) had to do it on its own.
+
+## Bringing eight people together
+
+I led Team ID8 and took charge of CAD and systems integration. Everyone picked a part of the vehicle they wanted to learn more about. My job was to make sure the people designing the claw, wiring the motors, and writing the navigation code could build and test on the same robot.
+
+One detail that mattered was which Arduino pin went to which motor. When our wiring diagrams disagreed, we settled on a single pin table for the UNO R4. That gave us a way to check each wheel against the code before we tried to debug a turn in the arena.
+
+The claw was a good example of how one design choice affected the whole team. We built a ramp into the jaws so the ball rolled up off the floor as the claw closed. That let us grip and lift with one servo, saving weight and simplifying the wiring.
+
+## Redesigning the wheels
+
+My first wheel was a solid TPU disc with a D-shaped hole for the motor shaft. It had two problems. The tread barely flexed against the floor, so it slipped, and the shaft twisted the hole out of shape under load.
+
+I redesigned the wheel around a rigid PETG hub with five triangular spokes. The hub held its shape on the shaft, while lower infill let the TPU tread flex against the floor. I used the slicer's fuzzy skin setting to give the tread more grip.
+
+## In the arena
+
+Our vehicle kept overcorrecting on straightaways. As we tuned the steering, we discovered that the overhead camera was losing sight of the ArUco marker on top of the robot. We enlarged the marker, adjusted the navigation code, and completed a full run through the obstacle course.
+
+Our team was **nominated for the ENES100 Best Construction Award** in Fall 2026.

@@ -16,6 +16,7 @@ export interface SmartImageProps extends React.ComponentProps<typeof Flex> {
   unoptimized?: boolean;
   sizes?: string;
   priority?: boolean;
+  quality?: number;
 }
 
 const SmartImage: React.FC<SmartImageProps> = ({
@@ -28,6 +29,7 @@ const SmartImage: React.FC<SmartImageProps> = ({
   src,
   unoptimized = false,
   priority,
+  quality,
   sizes = "100vw",
   ...rest
 }) => {
@@ -153,7 +155,8 @@ const SmartImage: React.FC<SmartImageProps> = ({
           <Image
             src={src}
             alt={alt}
-            priority={priority}
+            preload={priority}
+            quality={quality}
             sizes={sizes}
             unoptimized={unoptimized}
             fill
@@ -208,6 +211,7 @@ const SmartImage: React.FC<SmartImageProps> = ({
                 alt={alt}
                 fill
                 sizes="90vw"
+                quality={quality}
                 unoptimized={unoptimized}
                 style={{
                   objectFit: "contain",

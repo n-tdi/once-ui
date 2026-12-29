@@ -7,12 +7,40 @@
   );
 }
 
+.cursor {
+  container-type: size;
+}
+
+// The two opposite translations move only the spotlight; the dots stay aligned.
+.spotlight {
+  position: absolute;
+  top: calc(-1 * var(--mask-radius));
+  left: calc(-1 * var(--mask-radius));
+  width: calc(2 * var(--mask-radius));
+  height: calc(2 * var(--mask-radius));
+  mask-image: radial-gradient(circle closest-side, black, transparent);
+  transform: translate3d(0, 0, 0);
+}
+
+.artwork {
+  position: absolute;
+  top: var(--mask-radius);
+  left: var(--mask-radius);
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate3d(0, 0, 0);
+}
+
 .gradient {
+  inset: 0;
   background: radial-gradient(
-        ellipse var(--gradient-width) var(--gradient-height) at var(--gradient-position-x) var(--gradient-position-y),
-        var(--gradient-color-start),
-        var(--gradient-color-end)
-      );
+    ellipse var(--gradient-width) var(--gradient-height) at var(--gradient-position-x) var(--gradient-position-y),
+    var(--gradient-color-start),
+    var(--gradient-color-end)
+  );
+}
+
+.rotated {
   width: 400%;
   height: 400%;
   left: -150%;

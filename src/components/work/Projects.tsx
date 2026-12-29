@@ -19,12 +19,14 @@ export function Projects({ range }: ProjectsProps) {
 
   return (
     <Column fillWidth gap="xl" marginBottom="40" paddingX="l">
-      {displayedProjects.map((post, index) => (
+      {displayedProjects.map((post) => (
         <ProjectCard
-          priority={index < 2}
+          priority={post === sortedProjects[0]}
           key={post.slug}
-          href={`work/${post.slug}`}
+          href={`/work/${post.slug}`}
           images={post.metadata.images}
+          imageAlt={post.metadata.imageAlt}
+          aspectRatio={post.metadata.aspectRatio}
           title={post.metadata.title}
           description={post.metadata.summary}
           content={post.content}

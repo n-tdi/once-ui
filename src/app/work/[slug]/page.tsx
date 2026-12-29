@@ -8,9 +8,7 @@ import { formatDate } from "@/app/utils/formatDate";
 import ScrollToHash from "@/components/ScrollToHash";
 
 interface WorkParams {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
@@ -20,7 +18,8 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   }));
 }
 
-export function generateMetadata({ params: { slug } }: WorkParams) {
+export async function generateMetadata({ params }: WorkParams) {
+  const { slug } = await params;
   let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === slug);
 
   if (!post) {
@@ -51,6 +50,7 @@ export function generateMetadata({ params: { slug } }: WorkParams) {
       images: [
         {
           url: ogImage,
+          alt: post.metadata.imageAlt || title,
         },
       ],
     },
@@ -63,8 +63,9 @@ export function generateMetadata({ params: { slug } }: WorkParams) {
   };
 }
 
-export default function Project({ params }: WorkParams) {
-  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === params.slug);
+export default async function Project({ params }: WorkParams) {
+  const { slug } = await params;
+  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === slug);
 
   if (!post) {
     notFound();
@@ -108,9 +109,11 @@ export default function Project({ params }: WorkParams) {
       {post.metadata.images.length > 0 && (
         <SmartImage
           priority
-          aspectRatio="16 / 9"
+          quality={90}
+          sizes="(max-width: 1024px) 100vw, 1024px"
+          aspectRatio={post.metadata.aspectRatio ?? "16 / 9"}
           radius="m"
-          alt="image"
+          alt={post.metadata.imageAlt || post.metadata.title}
           src={post.metadata.images[0]}
         />
       )}

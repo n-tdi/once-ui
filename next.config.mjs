@@ -7,6 +7,7 @@ const withMDX = mdx({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  images: { qualities: [75, 90] },
   pageExtensions: ["ts", "tsx", "md", "mdx"],
 };
 

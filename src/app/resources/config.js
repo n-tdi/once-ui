@@ -1,5 +1,4 @@
-// const baseURL = "ntdi.world";
-const baseURL = "localhost:3000";
+const baseURL = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || "localhost:3000";
 
 const routes = {
   "/": true,

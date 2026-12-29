@@ -14,6 +14,8 @@ type Metadata = {
   publishedAt: string;
   summary: string;
   image?: string;
+  imageAlt?: string;
+  aspectRatio?: string;
   images: string[];
   tag?: string;
   team: Team[];
@@ -43,6 +45,8 @@ function readMDXFile(filePath: string) {
     publishedAt: data.publishedAt,
     summary: data.summary || "",
     image: data.image || "",
+    imageAlt: data.imageAlt,
+    aspectRatio: data.aspectRatio,
     images: data.images || [],
     tag: data.tag || [],
     team: data.team || [],

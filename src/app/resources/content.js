@@ -1,4 +1,4 @@
-import { InlineCode } from "@/once-ui/components";
+import { SmartLink } from "@/once-ui/components";
 
 const person = {
   firstName: "Nikolai",
@@ -161,6 +161,14 @@ const about = {
     display: true, // set to false to hide this section
     title: "Accolades",
     awards: [
+      {
+        title: "ENES100 Best Construction Award Nomination",
+        description: (
+          <>
+            <SmartLink href="/work/id8">Team ID8</SmartLink> · University of Maryland · Fall 2026
+          </>
+        ),
+      },
       {
         title: "Upper School Innovation & Design Award",
         description: <>Awarded @ Brimmer and May 2025</>,

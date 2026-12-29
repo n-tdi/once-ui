@@ -13,6 +13,8 @@ interface CarouselProps extends React.ComponentProps<typeof Flex> {
   indicator?: "line" | "thumbnail";
   aspectRatio?: string;
   sizes?: string;
+  priority?: boolean;
+  quality?: number;
   revealedByDefault?: boolean;
 }
 
@@ -21,6 +23,8 @@ const Carousel: React.FC<CarouselProps> = ({
   indicator = "line",
   aspectRatio = "16 / 9",
   sizes,
+  priority,
+  quality,
   revealedByDefault = false,
   ...rest
 }) => {
@@ -89,7 +93,8 @@ const Carousel: React.FC<CarouselProps> = ({
       >
         <SmartImage
           sizes={sizes}
-          priority
+          priority={priority && activeIndex === 0}
+          quality={quality}
           radius="l"
           border="neutral-alpha-weak"
           alt={images[activeIndex]?.alt}

@@ -14,6 +14,8 @@ interface ProjectCardProps {
   href: string;
   priority?: boolean;
   images: string[];
+  imageAlt?: string;
+  aspectRatio?: string;
   title: string;
   content: string;
   description: string;
@@ -23,7 +25,10 @@ interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   href,
+  priority,
   images = [],
+  imageAlt,
+  aspectRatio,
   title,
   content,
   description,
@@ -33,10 +38,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   return (
     <Column fillWidth gap="m">
       <Carousel
+        priority={priority}
+        quality={90}
         sizes="(max-width: 960px) 100vw, 960px"
-        images={images.map((image) => ({
+        aspectRatio={aspectRatio}
+        images={images.map((image, index) => ({
           src: image,
-          alt: title,
+          alt: index === 0 && imageAlt ? imageAlt : title,
         }))}
       />
       <Flex

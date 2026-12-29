@@ -1,6 +1,6 @@
 "use client";
 
-import React, { CSSProperties, forwardRef, useEffect, useRef, useState } from "react";
+import React, { CSSProperties, forwardRef, useEffect, useRef } from "react";
 import { SpacingToken } from "../types";
 import { Flex } from "./Flex";
 import { DisplayProps } from "../interfaces";
@@ -86,8 +86,8 @@ const Background = forwardRef<HTMLDivElement, BackgroundProps>(
     const dotsColor = dots.color ?? "brand-on-background-weak";
     const dotsSize = "var(--static-space-" + (dots.size ?? "24") + ")";
 
-    const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
-    const [smoothPosition, setSmoothPosition] = useState({ x: 0, y: 0 });
+    const maskRef = useRef<HTMLDivElement>(null);
+    const artworkRef = useRef<HTMLDivElement>(null);
     const backgroundRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -95,56 +95,56 @@ const Background = forwardRef<HTMLDivElement, BackgroundProps>(
     }, [forwardedRef]);
 
     useEffect(() => {
+      const background = backgroundRef.current;
+      const spotlight = maskRef.current;
+      const artwork = artworkRef.current;
+      if (!mask.cursor || !background || !spotlight || !artwork) return;
+
+      let x = 0;
+      let y = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let frame: number | null = null;
+      let previousTime: number | null = null;
+
+      const animate = (time: number) => {
+        // Preserve the original 5% easing at 60 Hz across different refresh rates.
+        const elapsed = previousTime === null ? 1000 / 60 : time - previousTime;
+        const ease = 1 - Math.pow(0.95, (elapsed * 60) / 1000);
+        x += (targetX - x) * ease;
+        y += (targetY - y) * ease;
+        const settled = Math.max(Math.abs(targetX - x), Math.abs(targetY - y)) < 0.5;
+        if (settled) {
+          x = targetX;
+          y = targetY;
+        }
+
+        // Slide the mask over stationary artwork without redrawing the gradients.
+        spotlight.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        artwork.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
+        previousTime = settled ? null : time;
+        frame = settled ? null : requestAnimationFrame(animate);
+      };
+
       const handleMouseMove = (event: MouseEvent) => {
-        if (backgroundRef.current) {
-          const rect = backgroundRef.current.getBoundingClientRect();
-          setCursorPosition({
-            x: event.clientX - rect.left,
-            y: event.clientY - rect.top,
-          });
+        const rect = position === "fixed" ? null : background.getBoundingClientRect();
+        targetX = event.clientX - (rect?.left ?? 0);
+        targetY = event.clientY - (rect?.top ?? 0);
+        if (frame === null && (targetX !== x || targetY !== y)) {
+          frame = requestAnimationFrame(animate);
         }
       };
 
       document.addEventListener("mousemove", handleMouseMove);
-
       return () => {
         document.removeEventListener("mousemove", handleMouseMove);
+        if (frame !== null) cancelAnimationFrame(frame);
       };
-    }, []);
-
-    useEffect(() => {
-      let animationFrameId: number;
-
-      const updateSmoothPosition = () => {
-        setSmoothPosition((prev) => {
-          const dx = cursorPosition.x - prev.x;
-          const dy = cursorPosition.y - prev.y;
-          const easingFactor = 0.05;
-
-          return {
-            x: Math.round(prev.x + dx * easingFactor),
-            y: Math.round(prev.y + dy * easingFactor),
-          };
-        });
-        animationFrameId = requestAnimationFrame(updateSmoothPosition);
-      };
-
-      if (mask.cursor) {
-        animationFrameId = requestAnimationFrame(updateSmoothPosition);
-      }
-
-      return () => {
-        cancelAnimationFrame(animationFrameId);
-      };
-    }, [cursorPosition, mask]);
+    }, [mask.cursor, position]);
 
     const maskStyle = (): CSSProperties => {
-      if (!mask) return {};
-
       if (mask.cursor) {
         return {
-          "--mask-position-x": `${smoothPosition.x}px`,
-          "--mask-position-y": `${smoothPosition.y}px`,
           "--mask-radius": `${mask.radius || 50}vh`,
         } as CSSProperties;
       }
@@ -160,48 +160,23 @@ const Background = forwardRef<HTMLDivElement, BackgroundProps>(
       return {};
     };
 
-    const remap = (
-      value: number,
-      inputMin: number,
-      inputMax: number,
-      outputMin: number,
-      outputMax: number,
-    ) => {
-      return ((value - inputMin) / (inputMax - inputMin)) * (outputMax - outputMin) + outputMin;
-    };
+    // Only rotated gradients need extra coverage beyond the visible bounds.
+    const scale = gradient.tilt ? 4 : 1;
+    const gradientPosition = (percent = 50) => 50 + (percent - 50) / scale;
 
-    const adjustedX = gradient.x != null ? remap(gradient.x, 0, 100, 37.5, 62.5) : 50;
-    const adjustedY = gradient.y != null ? remap(gradient.y, 0, 100, 37.5, 62.5) : 50;
-
-    return (
-      <Flex
-        ref={backgroundRef}
-        fill
-        position={position}
-        className={classNames(mask && styles.mask, className)}
-        top="0"
-        left="0"
-        zIndex={0}
-        overflow="hidden"
-        style={{
-          ...maskStyle(),
-          ...style,
-        }}
-        {...rest}
-      >
+    const layers = (
+      <>
         {gradient.display && (
           <Flex
             position="absolute"
-            className={styles.gradient}
+            className={classNames(styles.gradient, gradient.tilt && styles.rotated)}
             opacity={gradient.opacity}
             pointerEvents="none"
             style={{
-              ["--gradient-position-x" as string]: `${adjustedX}%`,
-              ["--gradient-position-y" as string]: `${adjustedY}%`,
-              ["--gradient-width" as string]:
-                gradient.width != null ? `${gradient.width / 4}%` : "25%",
-              ["--gradient-height" as string]:
-                gradient.height != null ? `${gradient.height / 4}%` : "25%",
+              ["--gradient-position-x" as string]: `${gradientPosition(gradient.x)}%`,
+              ["--gradient-position-y" as string]: `${gradientPosition(gradient.y)}%`,
+              ["--gradient-width" as string]: `${(gradient.width ?? 100) / scale}%`,
+              ["--gradient-height" as string]: `${(gradient.height ?? 100) / scale}%`,
               ["--gradient-tilt" as string]: gradient.tilt != null ? `${gradient.tilt}deg` : "0deg",
               ["--gradient-color-start" as string]: gradient.colorStart
                 ? `var(--${gradient.colorStart})`
@@ -277,6 +252,34 @@ const Background = forwardRef<HTMLDivElement, BackgroundProps>(
           />
         )}
         {children}
+      </>
+    );
+
+    return (
+      <Flex
+        ref={backgroundRef}
+        fill
+        position={position}
+        className={classNames(mask.cursor ? styles.cursor : styles.mask, className)}
+        top="0"
+        left="0"
+        zIndex={0}
+        overflow="hidden"
+        style={{
+          ...maskStyle(),
+          ...style,
+        }}
+        {...rest}
+      >
+        {mask.cursor ? (
+          <div ref={maskRef} className={styles.spotlight}>
+            <div ref={artworkRef} className={styles.artwork}>
+              {layers}
+            </div>
+          </div>
+        ) : (
+          layers
+        )}
       </Flex>
     );
   },
